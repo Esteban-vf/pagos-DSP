@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pago Seguro · PROM-TOUR</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1A5FAB;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header span {
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: .3px;
+    }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 48px;
+    }
+
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #e8f0fe;
+      border: 1px solid #c3d4f5;
+      border-radius: 30px;
+      padding: 6px 16px;
+      font-size: .82rem;
+      color: #1A5FAB;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .secure-badge svg { flex-shrink: 0; }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.10);
+      width: 100%;
+      max-width: 460px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #1A5FAB 0%, #0d3d7a 100%);
+      padding: 22px 24px 18px;
+      color: #fff;
+    }
+    .card-header h1 { font-size: 1.15rem; font-weight: 700; }
+    .card-header p  { font-size: .83rem; opacity: .85; margin-top: 4px; }
+
+    .resumen {
+      background: rgba(255,255,255,.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .resumen-producto { font-size: .88rem; opacity: .92; }
+    .resumen-precio   { font-size: 1.25rem; font-weight: 700; }
+
+    /* ── Form ── */
+    .form-body { padding: 24px; }
+
+    .section-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: #1A5FAB;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e8f0fe;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid #d0d7e3;
+      border-radius: 9px;
+      font-size: .93rem;
+      color: #222;
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #1A5FAB;
+      box-shadow: 0 0 0 3px rgba(26,95,171,.12);
+    }
+    .form-group input.error {
+      border-color: #C8102E;
+      box-shadow: 0 0 0 3px rgba(200,16,46,.10);
+    }
+    .error-msg {
+      font-size: .77rem;
+      color: #C8102E;
+      margin-top: 4px;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* card visual */
+    .card-visual {
+      background: linear-gradient(135deg, #1A5FAB, #0d3d7a);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      color: #fff;
+      position: relative;
+      min-height: 100px;
+    }
+    .card-visual .chip {
+      width: 32px; height: 24px;
+      background: linear-gradient(135deg, #ffd700, #b8860b);
+      border-radius: 5px;
+      margin-bottom: 16px;
+    }
+    .card-visual .number {
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      font-family: monospace;
+      margin-bottom: 12px;
+      opacity: .9;
+    }
+    .card-visual .meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: .78rem;
+      opacity: .8;
+    }
+    .card-brands {
+      position: absolute;
+      top: 16px; right: 16px;
+      display: flex; gap: 6px;
+    }
+    .brand-circle {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      opacity: .85;
+    }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: #eef0f5; margin: 20px 0; }
+
+    /* ── Botón ── */
+    .btn-pagar {
+      width: 100%;
+      padding: 15px;
+      background: #1A5FAB;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background .2s, transform .1s;
+      margin-top: 4px;
+    }
+    .btn-pagar:hover  { background: #154e91; }
+    .btn-pagar:active { transform: scale(.98); }
+
+    .garantia {
+      text-align: center;
+      font-size: .76rem;
+      color: #888;
+      margin-top: 12px;
+    }
+
+    /* ── Loader overlay ── */
+    #loader {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,.92);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+    #loader.show { display: flex; }
+    .spinner {
+      width: 54px; height: 54px;
+      border: 5px solid #d0d7e3;
+      border-top-color: #1A5FAB;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loader p {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1A5FAB;
+    }
+    #loader small { font-size: .82rem; color: #888; }
+
+    /* ── Modal video ── */
+    #modal-video {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.78);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #modal-video.show { display: flex; }
+    .modal-content {
+      background: #111;
+      border-radius: 14px;
+      overflow: hidden;
+      max-width: 700px;
+      width: 100%;
+      position: relative;
+    }
+    .modal-header {
+      background: linear-gradient(135deg, #1A5FAB, #0d3d7a);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header span {
+      color: #fff;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+    .modal-header button {
+      background: rgba(255,255,255,.2);
+      border: none;
+      color: #fff;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-header button:hover { background: rgba(255,255,255,.35); }
+    #video-dsp {
+      width: 100%;
+      display: block;
+      max-height: 70vh;
+      background: #000;
+    }
+    .modal-footer {
+      background: #1a1a1a;
+      padding: 16px 20px;
+    }
+    .dsp-info {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .dsp-info-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dsp-badge {
+      background: #1A5FAB;
+      color: #fff;
+      font-size: .68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .dsp-title {
+      color: #fff;
+      font-size: .88rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .dsp-date {
+      color: #888;
+      font-size: .75rem;
+      margin-top: 2px;
+    }
+    .dsp-desc {
+      color: #bbb;
+      font-size: .80rem;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .dsp-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .dsp-tag {
+      background: #222;
+      border: 1px solid #333;
+      color: #9ab8e0;
+      font-size: .72rem;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+    .dsp-links {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .dsp-link {
+      color: #6aa3e8;
+      font-size: .76rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dsp-link:hover { color: #8fc0ff; }
+    .modal-footer-actions {
+      display: flex;
+      justify-content: center;
+    }
+    .btn-continuar-app {
+      background: #1A5FAB;
+      color: #fff;
+      border: none;
+      padding: 11px 28px;
+      border-radius: 8px;
+      font-size: .92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-continuar-app:hover { background: #154e91; }
+
+    /* ── Footer ── */
+    footer {
+      background: #0d3d7a;
+      color: rgba(255,255,255,.6);
+      text-align: center;
+      padding: 14px;
+      font-size: .78rem;
+    }
+
+    @media (max-width: 400px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <span>Pago Seguro</span>
+</header>
+
+<main>
+
+  <!-- Badge -->
+  <div class="secure-badge">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A5FAB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </svg>
+    Pago 100% seguro · Encriptación SSL
+  </div>
+
+  <div class="card">
+
+    <!-- Encabezado con resumen -->
+    <div class="card-header">
+      <h1>Confirmar pago</h1>
+      <p>Ingresa los datos de tu tarjeta para completar la compra</p>
+      <div class="resumen">
+        <div class="resumen-producto">Valor-Demo</div>
+        <div class="resumen-precio">$105.00</div>
+      </div>
+    </div>
+
+    <div class="form-body">
+
+      <!-- Vista previa tarjeta -->
+      <div class="card-visual">
+        <div class="card-brands">
+          <svg class="brand-circle" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="17" cy="24" r="14" fill="#EB001B"/>
+            <circle cx="31" cy="24" r="14" fill="#F79E1B" opacity=".85"/>
+          </svg>
+        </div>
+        <div class="chip"></div>
+        <div class="number" id="preview-number">•••• •••• •••• ••••</div>
+        <div class="meta">
+          <div>
+            <div style="font-size:.65rem;opacity:.7;margin-bottom:2px">TITULAR</div>
+            <div id="preview-name">NOMBRE APELLIDO</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:.65rem;opacity:.7;margin-bottom:2px">VENCE</div>
+            <div id="preview-exp">MM/AA</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Datos del titular -->
+      <div class="section-label">Datos del titular</div>
+
+      <div class="form-group">
+        <label for="nombre">Nombre completo</label>
+        <input type="text" id="nombre" placeholder="Como aparece en la tarjeta"
+               oninput="document.getElementById('preview-name').textContent = this.value.toUpperCase() || 'NOMBRE APELLIDO'" />
+        <div class="error-msg" id="err-nombre">Ingresa el nombre del titular</div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Correo electrónico</label>
+        <input type="email" id="email" placeholder="tu@correo.com" />
+        <div class="error-msg" id="err-email">Ingresa un correo válido</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Datos de tarjeta -->
+      <div class="section-label">Datos de la tarjeta</div>
+
+      <div class="form-group">
+        <label for="numero">Número de tarjeta</label>
+        <input type="tel" id="numero" placeholder="1234 5678 9012 3456" maxlength="19"
+               oninput="formatCard(this)" />
+        <div class="error-msg" id="err-numero">Ingresa los 16 dígitos de tu tarjeta</div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="vencimiento">Vencimiento</label>
+          <input type="tel" id="vencimiento" placeholder="MM/AA" maxlength="5"
+                 oninput="formatExp(this)" />
+          <div class="error-msg" id="err-vencimiento">Fecha inválida</div>
+        </div>
+        <div class="form-group">
+          <label for="cvv">CVV</label>
+          <input type="tel" id="cvv" placeholder="•••" maxlength="4"
+                 oninput="this.value = this.value.replace(/\D/g,'')" />
+          <div class="error-msg" id="err-cvv">CVV inválido</div>
+        </div>
+      </div>
+
+      <!-- Botón pagar -->
+      <button class="btn-pagar" onclick="procesarPago()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Pagar $105.00
+      </button>
+
+      <p class="garantia">🔒 Tus datos están protegidos con encriptación de 256 bits</p>
+
+    </div><!-- /form-body -->
+  </div><!-- /card -->
+
+</main>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="spinner"></div>
+  <p>Procesando tu pago…</p>
+  <small>No cierres esta ventana</small>
+</div>
+
+<!-- Modal video DSP -->
+<div id="modal-video">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span>✅ ¡Pago exitoso! — PROM-TOUR</span>
+      <button onclick="cerrarVideo()">✕</button>
+    </div>
+    <video id="video-dsp" controls autoplay playsinline>
+      <source src="https://now.silice.si/temp/PromTour/Videos/SILICE-DSP.mp4" type="video/mp4" />
+    </video>
+    <div class="modal-footer">
+      <div class="dsp-info">
+        <div class="dsp-info-header">
+          <span class="dsp-badge">DSP</span>
+          <div>
+            <div class="dsp-title">DSP – Digital Switch Payment</div>
+            <div class="dsp-date">Infraestructura de pagos digitales · Sílice</div>
+          </div>
+        </div>
+        <p class="dsp-desc">
+          DSP es la <strong style="color:#9ab8e0">infraestructura de pagos digitales</strong> de Sílice que te permite ejecutar transacciones directamente dentro de la conversación, en cualquier canal, sin fricciones. Integra múltiples procesadores para garantizar continuidad y optimización en todas tus pasarelas de pago — vía chat, web, apps, QR y voz. Seguridad certificada bajo estándares internacionales <strong style="color:#9ab8e0">PCI DSS, SOC 2 e ISO 27001</strong>, con encriptación y tokenización total. Integración nativa con el ecosistema PAU.
+        </p>
+        <div class="dsp-tags">
+          <span class="dsp-tag">Pagos omnicanal</span>
+          <span class="dsp-tag">PCI DSS · SOC 2</span>
+          <span class="dsp-tag">Tokenización</span>
+          <span class="dsp-tag">Links de cobro</span>
+          <span class="dsp-tag">Pagos en WhatsApp</span>
+          <span class="dsp-tag">Integración PAU</span>
+        </div>
+        <div class="dsp-links">
+          <a class="dsp-link" href="https://silice.si/dsp-movil/" target="_blank">
+            🌐 Conocer más sobre DSP
+          </a>
+        </div>
+      </div>
+      <div class="modal-footer-actions">
+        <button class="btn-continuar-app" onclick="cerrarVideo()">Volver a la app</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2025 PROMTUR Panamá · Todos los derechos reservados
+</footer>
+
+<script>
+  // Formato tarjeta: grupos de 4
+  function formatCard(input) {
+    let v = input.value.replace(/\D/g, '').substring(0, 16);
+    let grupos = v.match(/.{1,4}/g) || [];
+    input.value = grupos.join(' ');
+    // Preview
+    let preview = grupos.join(' ');
+    while (preview.replace(/\s/g,'').length < 16) {
+      let missing = 16 - preview.replace(/\s/g,'').length;
+      preview += ('•'.repeat(Math.min(missing, 4)));
+      if (preview.replace(/[\s•]/g,'').length < 16 || missing > 0) break;
+    }
+    // Simple preview
+    let digits = v.padEnd(16, '•');
+    let p = digits.match(/.{1,4}/g).join(' ');
+    document.getElementById('preview-number').textContent = p;
+  }
+
+  // Formato vencimiento MM/AA
+  function formatExp(input) {
+    let v = input.value.replace(/\D/g, '').substring(0, 4);
+    if (v.length >= 3) {
+      input.value = v.substring(0,2) + '/' + v.substring(2);
+    } else {
+      input.value = v;
+    }
+    document.getElementById('preview-exp').textContent = input.value || 'MM/AA';
+  }
+
+  // Validación
+  function setError(fieldId, errId, show) {
+    const field = document.getElementById(fieldId);
+    const err   = document.getElementById(errId);
+    if (show) {
+      field.classList.add('error');
+      err.classList.add('show');
+    } else {
+      field.classList.remove('error');
+      err.classList.remove('show');
+    }
+    return !show;
+  }
+
+  function procesarPago() {
+    const nombre     = document.getElementById('nombre').value.trim();
+    const email      = document.getElementById('email').value.trim();
+    const numero     = document.getElementById('numero').value.replace(/\s/g,'');
+    const vencimiento= document.getElementById('vencimiento').value.trim();
+    const cvv        = document.getElementById('cvv').value.trim();
+
+    let ok = true;
+    ok = setError('nombre',      'err-nombre',      nombre.length < 3)          && ok;
+    ok = setError('email',       'err-email',       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) && ok;
+    ok = setError('numero',      'err-numero',      numero.length !== 16)       && ok;
+    ok = setError('vencimiento', 'err-vencimiento', !/^\d{2}\/\d{2}$/.test(vencimiento)) && ok;
+    ok = setError('cvv',         'err-cvv',         cvv.length < 3)             && ok;
+
+    if (!ok) return;
+
+    // Mostrar loader
+    const loader = document.getElementById('loader');
+    loader.classList.add('show');
+
+    // Simular procesamiento y abrir video
+    setTimeout(() => {
+      loader.classList.remove('show');
+      abrirVideo();
+    }, 2200);
+  }
+
+  function abrirVideo() {
+    const modal = document.getElementById('modal-video');
+    const video = document.getElementById('video-dsp');
+    modal.classList.add('show');
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  }
+
+  function cerrarVideo() {
+    const modal = document.getElementById('modal-video');
+    const video = document.getElementById('video-dsp');
+    modal.classList.remove('show');
+    video.pause();
+  }
+
+  // Cerrar modal al hacer clic fuera
+  document.getElementById('modal-video').addEventListener('click', function(e) {
+    if (e.target === this) cerrarVideo();
+  });
+</script>
+</body>
+</html>
